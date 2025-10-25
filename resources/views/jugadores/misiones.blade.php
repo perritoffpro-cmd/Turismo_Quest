@@ -3,106 +3,74 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🗺️ Turismo Quest - Misiones</title>
+    <title>Misiones Culturales</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-
     <style>
         body {
-            margin: 0;
-            min-height: 100vh;
             font-family: 'Press Start 2P', cursive;
             background: radial-gradient(circle at top, #1a1a40, #000000);
             color: white;
-            overflow-x: hidden;
+            padding: 20px;
         }
-
-        body::before {
-            content: "";
-            position: absolute;
-            top: 0; left: 0;
-            width: 200%;
-            height: 200%;
-            background: url('https://www.transparenttextures.com/patterns/dark-mosaic.png');
-            animation: moveBg 20s linear infinite;
-            opacity: 0.2;
-        }
-
-        @keyframes moveBg {
-            from { transform: translate(0, 0); }
-            to { transform: translate(-50%, -50%); }
-        }
-
-        .container {
-            position: relative;
-            z-index: 2;
-            padding-top: 80px;
-        }
-
-        h1 {
-            text-align: center;
-            color: #00ffff;
-            text-shadow: 0 0 10px #00ffff, 0 0 20px #007bff;
-            margin-bottom: 40px;
-        }
-
-        .card-mision {
-            background: rgba(0, 0, 60, 0.8);
+        .card {
+            background: rgba(0,0,60,0.8);
             border: 2px solid #00ffff;
             border-radius: 15px;
             box-shadow: 0 0 20px rgba(0,255,255,0.4);
-            padding: 20px;
-            margin-bottom: 25px;
-            transition: all 0.3s ease;
+            margin-bottom: 20px;
         }
-
-        .card-mision:hover {
-            transform: scale(1.05);
-            box-shadow: 0 0 30px rgba(0,255,255,0.8);
+        .card img {
+            border-radius: 10px;
         }
-
-        .btn-volver {
-            font-family: 'Press Start 2P', cursive;
-            display: block;
-            margin: 30px auto 0;
-            text-transform: uppercase;
+        .btn-option {
+            background: #007bff;
+            border: none;
+            color: white;
+            width: 100%;
+            margin-top: 5px;
+        }
+        .btn-option:hover {
+            background: #00ffff;
+            color: black;
+        }
+        h1 {
+            text-shadow: 0 0 10px #00ffff;
         }
     </style>
 </head>
 <body>
+    <h1 class="text-center mb-4">🧭 Misiones Culturales</h1>
 
-<!-- MÚSICA DE FONDO -->
-<audio id="bgMusic" autoplay loop>
-    <source src="https://files.catbox.moe/ocvx4c.mp3" type="audio/mpeg">
-</audio>
+    <div class="container">
 
-<div class="container">
-    <h1>🎯 Misiones Activas</h1>
+        {{-- Mensajes de éxito --}}
+        @if(session('success'))
+            <div class="alert alert-success text-center">{{ session('success') }}</div>
+        @endif
+        @if($errors->any())
+            <div class="alert alert-danger text-center">{{ $errors->first() }}</div>
+        @endif
 
-    @foreach ($misiones as $mision)
-        <div class="card-mision">
-            <h4 class="text-info">{{ $mision['titulo'] }}</h4>
-            <p>{{ $mision['descripcion'] }}</p>
-        </div>
-    @endforeach
+        @foreach($misiones as $mision)
+            <div class="card p-3">
+                <h3>{{ $mision['titulo'] }}</h3>
+                <img src="{{ asset($mision['imagen']) }}" class="img-fluid my-3" alt="Imagen de {{ $mision['titulo'] }}">
+                <p>{{ $mision['pregunta'] }}</p>
 
-    <a href="{{ route('jugadores.dashboard') }}" class="btn btn-outline-info btn-volver">⬅ Volver al mapa</a>
-</div>
+                {{-- Botones como formularios --}}
+                @foreach($mision['opciones'] as $opcion)
+                    <form method="POST" action="{{ route('jugadores.misiones.responder') }}">
+                        @csrf
+                        <input type="hidden" name="titulo" value="{{ $mision['titulo'] }}">
+                        <input type="hidden" name="respuesta" value="{{ $opcion }}">
+                        <button type="submit" class="btn btn-option">{{ $opcion }}</button>
+                    </form>
+                @endforeach
+            </div>
+        @endforeach
 
-<script>
-    // Controlar volumen inicial y reproducir en clic si el navegador bloquea autoplay
-    const music = document.getElementById("bgMusic");
-    music.volume = 0.3;
-    const playPromise = music.play();
-    if (playPromise !== undefined) {
-        playPromise.catch(() => {
-            document.body.addEventListener('click', () => {
-                music.play();
-                music.volume = 0.3;
-            }, { once: true });
-        });
-    }
-</script>
-
+        <a href="{{ route('jugadores.dashboard') }}" class="btn btn-danger w-100 mt-3">⬅ Volver al Dashboard</a>
+    </div>
 </body>
 </html>

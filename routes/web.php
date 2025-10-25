@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Estudiantes\EstudiantesController;
-use App\Http\Controllers\Jugador\JugadorController; // ✅ corregido namespace
+use App\Http\Controllers\Jugador\JugadorController; // ✅ namespace correcto
 
 // ---------------------
 // 🔹 Rutas generales
@@ -60,4 +60,15 @@ Route::prefix('jugadores')->name('jugadores.')->group(function () {
     Route::get('/recompensas', [JugadorController::class, 'recompensas'])
         ->name('recompensas')
         ->middleware('auth');
+
+    // 📝 Responder misión
+    Route::post('/misiones/responder', [JugadorController::class, 'responderMision'])
+        ->name('misiones.responder')
+        ->middleware('auth');
+
+    // 🌐 API opcional para Unity
+    Route::middleware('auth')->group(function () {
+        Route::get('/api/misiones', [JugadorController::class, 'misionesApi'])->name('api.misiones');
+        Route::get('/api/recompensas', [JugadorController::class, 'recompensasApi'])->name('api.recompensas');
+    });
 });

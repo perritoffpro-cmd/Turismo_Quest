@@ -8,19 +8,16 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('estudiantes', function (Blueprint $table) {
-            $table->id(); // clave primaria auto incremental
-            $table->string('codigo', 21)->unique(); // único y no nullable
-            $table->string('nombres', 120);
-            $table->string('pri_ape', 120);
-            $table->string('seg_ape', 100)->nullable();
-            $table->string('dni', 8);
+        Schema::create('jugador_recompensa', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('jugador_id')->constrained('jugadores')->onDelete('cascade');
+            $table->foreignId('recompensa_id')->constrained('recompensas')->onDelete('cascade');
             $table->timestamps();
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('estudiantes');
+        Schema::dropIfExists('jugador_recompensa');
     }
 };
